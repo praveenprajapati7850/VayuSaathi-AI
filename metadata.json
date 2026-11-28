@@ -1,0 +1,6 @@
+{
+  "name": "VayuSaathi AI",
+  "description": "Evidence-led urban air quality intelligence, CPCB AQI calculator, forecast-driven daily routine planner, indoor CADR planner, and sustainable commute optimizer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
