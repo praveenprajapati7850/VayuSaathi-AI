@@ -19,6 +19,73 @@ export const DEFAULT_LOCATION: LocationPoint = {
   timezone: 'Asia/Kolkata',
 };
 
+export const FALLBACK_PRESET_LOCATIONS: LocationPoint[] = [
+  DEFAULT_LOCATION,
+  {
+    id: 'mumbai-in',
+    name: 'Mumbai',
+    region: 'Maharashtra',
+    country: 'India',
+    lat: 19.076,
+    lon: 72.8777,
+    timezone: 'Asia/Kolkata',
+  },
+  {
+    id: 'bengaluru-in',
+    name: 'Bengaluru',
+    region: 'Karnataka',
+    country: 'India',
+    lat: 12.9716,
+    lon: 77.5946,
+    timezone: 'Asia/Kolkata',
+  },
+  {
+    id: 'pune-in',
+    name: 'Pune',
+    region: 'Maharashtra',
+    country: 'India',
+    lat: 18.5204,
+    lon: 73.8567,
+    timezone: 'Asia/Kolkata',
+  },
+  {
+    id: 'kolkata-in',
+    name: 'Kolkata',
+    region: 'West Bengal',
+    country: 'India',
+    lat: 22.5726,
+    lon: 88.3639,
+    timezone: 'Asia/Kolkata',
+  },
+  {
+    id: 'chennai-in',
+    name: 'Chennai',
+    region: 'Tamil Nadu',
+    country: 'India',
+    lat: 13.0827,
+    lon: 80.2707,
+    timezone: 'Asia/Kolkata',
+  },
+  {
+    id: 'hyderabad-in',
+    name: 'Hyderabad',
+    region: 'Telangana',
+    country: 'India',
+    lat: 17.385,
+    lon: 78.4867,
+    timezone: 'Asia/Kolkata',
+  },
+  {
+    id: 'ahmedabad-in',
+    name: 'Ahmedabad',
+    region: 'Gujarat',
+    country: 'India',
+    lat: 23.0225,
+    lon: 72.5714,
+    timezone: 'Asia/Kolkata',
+  },
+];
+
 export const HealthResponseSchema = z.object({
   status: z.string(),
   service: z.string(),

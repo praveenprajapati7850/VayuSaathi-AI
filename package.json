@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "tsx server.ts",
     "start": "tsx server.ts",
-    "build": "vite build",
+    "build:api": "esbuild server/vercelEntry.ts --bundle --platform=node --format=esm --packages=external --target=node20 --outfile=api/index.mjs",
+    "build": "vite build && npm run build:api",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist api/index.mjs server.js",
     "lint": "oxlint --deny-warnings -c .oxlintrc.json src server server.ts vite.config.ts vitest.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest",

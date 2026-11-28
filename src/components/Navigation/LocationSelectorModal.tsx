@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { MapPin, Search, X } from 'lucide-react';
 import { useAccessibleDialog } from '../../hooks/useAccessibleDialog';
-import { searchLocationsApi } from '../../services/apiClient';
+import {
+  FALLBACK_PRESET_LOCATIONS,
+  searchLocationsApi,
+} from '../../services/apiClient';
 import type { LocationPoint } from '../../types/vayu';
 
 interface LocationSelectorModalProps {
@@ -19,7 +22,7 @@ export function LocationSelectorModal({
 }: LocationSelectorModalProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<LocationPoint[]>([]);
-  const [presets, setPresets] = useState<LocationPoint[]>([]);
+  const [presets, setPresets] = useState<LocationPoint[]>(FALLBACK_PRESET_LOCATIONS);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

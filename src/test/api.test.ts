@@ -226,6 +226,7 @@ describe('Tier 5 — SHA-256 Bounded LRU+TTL Cache, Origin Parsing & Sanitizer',
     expect(resolveTrustProxySetting({ TRUST_PROXY: 'true' })).toBe(1);
     expect(resolveTrustProxySetting({ TRUST_PROXY: '2' })).toBe(2);
     expect(resolveTrustProxySetting({ TRUST_PROXY: '99' })).toBe(5);
+    expect(resolveTrustProxySetting({ VERCEL: '1' })).toBe(1);
     expect(resolveTrustProxySetting({ K_SERVICE: 'vayusaathi-prod' })).toBe(1);
     expect(
       resolveTrustProxySetting({ APP_URL: 'https://vayusaathi.run.app' }),
