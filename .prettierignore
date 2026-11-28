@@ -1,0 +1,17 @@
+node_modules
+dist
+shared/dist
+backend/dist
+frontend/dist
+coverage
+shared/coverage
+backend/coverage
+frontend/coverage
+api/index.mjs
+package-lock.json
+playwright-report
+test-results
+.playwright-cli
+.aistudio
+.vitest
+public/assets

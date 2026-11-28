@@ -1,0 +1,130 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  dialog:not([open]) {
+    display: none;
+  }
+
+  /* WCAG 2.2 SC 2.4.7 / 2.4.11 / 2.4.13 — consistent high-contrast focus indicator */
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]:not([tabindex='-1'])
+  ):focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+  }
+
+  main:focus,
+  h1:focus {
+    outline: none;
+  }
+
+  main:focus-visible,
+  h1:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 4px;
+    border-radius: 0.25rem;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* WCAG 2.2 SC 1.4.12 — preserve readability under user text-spacing overrides */
+p,
+li,
+dt,
+dd,
+label,
+button {
+  overflow-wrap: break-word;
+}
+
+@media (prefers-contrast: more) {
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]:not([tabindex='-1'])
+  ):focus-visible {
+    outline: 3px solid #042f2e;
+    outline-offset: 2px;
+  }
+
+  .border-slate-200 {
+    border-color: #64748b;
+  }
+
+  .text-slate-500 {
+    color: #334155;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]:not([tabindex='-1'])
+  ):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  button,
+  select,
+  input,
+  textarea,
+  dialog {
+    forced-color-adjust: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

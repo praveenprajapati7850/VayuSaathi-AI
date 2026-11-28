@@ -1,13 +1,32 @@
-# Security Reference (Docs Mirror)
+# Security Architecture & Controls
 
-For the full, authoritative security controls table, browser storage retention policy, and verification evidence, see the root [`SECURITY.md`](../SECURITY.md).
+VayuSaathi AI implements defense-in-depth across HTTP security headers, exact-origin CORS, deployment-aware proxy trust, bounded O(1) rate limiting, strict Zod request/response validation, server-side secret isolation, structured log redaction, prompt-injection hardening, and versioned browser storage validation.
 
-## Quick Summary of Enforced Defenses
+## Server-Side Security Controls
 
-- **Headers (`server/middleware/helmet.ts`)**: CSP, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, `CORP`, production `HSTS`, `X-Powered-By` disabled.
-- **CORS (`server/middleware/cors.ts`)**: Exact-origin allowlist via `ALLOWED_ORIGINS` and `APP_URL`, wildcard rejection, authoritative `Host`-only same-origin check (no `X-Forwarded-Host` bypass), explicit `OPTIONS` preflight handling.
-- **Proxy Trust (`server.ts`)**: `resolveTrustProxySetting()` defaults to `false` locally and enables `1` hop only behind Cloud Run (`K_SERVICE`), HTTPS `APP_URL`, or explicit `TRUST_PROXY`.
-- **Rate Limiting (`server/middleware/rateLimit.ts`)**: Bounded-memory (`maxBuckets = 2000`) sliding-window per-IP limits on `/api/*` (60/min) and `POST /api/routine/generate` (15/min) with `X-RateLimit-*` and `Retry-After` headers.
-- **Validation (`server/middleware/validators.ts`)**: `64kb` JSON cap (`413`) and `.strict()` Zod schemas on `/api/locations/search`, `/api/air-quality`, and `/api/routine/generate`.
-- **Secret Isolation**: `GEMINI_API_KEY` and `OPENAQ_API_KEY` stay strictly server-side; verified zero matches in `dist/`.
-- **Client Storage (`src/services/storage.ts`)**: Versioned (`v2`) Zod-validated `localStorage` for non-sensitive preferences (`location`, `profile`, `pledges`) with safe corruption/quota fallbacks.
+| Control                                | Implementation                                                                                     | Details                                                                                                                                                                                                                                                                                                                     |
+| :------------------------------------- | :------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Security Headers**                   | `backend/src/middleware/helmet.ts`                                                                 | Sets `Content-Security-Policy` (strict in production, Vite-compatible in dev), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, and `Strict-Transport-Security`. Disables `X-Powered-By`.         |
+| **Strict Exact-Origin CORS**           | `backend/src/middleware/cors.ts`                                                                   | Parses `ALLOWED_ORIGINS` and `APP_URL` via `new URL()`, rejecting wildcards (`*`), credentials, non-HTTP(S) schemes, and URL paths. Same-origin verification uses only the authoritative `Host` header (ignoring spoofable `X-Forwarded-Host`). Handles `OPTIONS` preflight explicitly (`204` / `403`) with `Vary: Origin`. |
+| **Deployment-Aware Proxy Trust**       | `backend/src/config/trustProxy.ts`                                                                 | Defaults Express `trust proxy` to `false` in direct/local environments so spoofed `X-Forwarded-For` headers cannot bypass IP rate limits. Enables 1 trusted hop automatically behind Vercel (`VERCEL`), Cloud Run (`K_SERVICE`), or HTTPS `APP_URL`, or via explicit `TRUST_PROXY` (`false`/`0`, `true`, `1`–`5`).          |
+| **Bounded O(1) Rate Limiting**         | `backend/src/data-structures/SlidingWindowRateLimiter.ts`, `backend/src/middleware/rateLimit.ts`   | Dual sliding-window limiters: general `/api/*` (60 req/min/IP) and AI `POST /api/routine/generate` (15 req/min/IP). Head-indexed deque with bounded `maxKeys` (2,000) and O(1) LRU eviction prevents memory exhaustion under IP floods. Emits `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `Retry-After` on `429`.     |
+| **Strict Zod Input & Body Validation** | `backend/src/middleware/validators.ts`, `shared/src/schemas/*`                                     | Express JSON body limit capped at `64kb` (oversized requests return `413`). Every endpoint validates against `.strict()` Zod schemas (`CoordinateQuerySchema`, `LocationSearchQuerySchema`, `RoutineRequestBodySchema`).                                                                                                    |
+| **Prompt-Injection & Output Defense**  | `backend/src/middleware/validators.ts`, `backend/src/services/routine/routinePromptBuilder.ts`     | `sanitizeFreeText` strips control characters, Unicode bidi overrides, backticks, brackets, and excessive whitespace. Gemini instructions isolate user notes as passive lifestyle context, and every AI output is validated against `PersonalizedPlanSchema` before returning to clients.                                    |
+| **Structured Logging with Redaction**  | `backend/src/utils/logger.ts`                                                                      | Structured JSON logger automatically redacts keys matching `apiKey`, `token`, `secret`, `authorization`, `password`, and `cookie` before serialization so secrets never leak to stdout/stderr logs.                                                                                                                         |
+| **Error Sanitization**                 | `backend/src/middleware/errorHandler.ts`, `backend/src/services/routine/routineFallbackBuilder.ts` | Malformed JSON (`400`), oversized bodies (`413`), upstream outages (`502`), and Gemini errors (`429`/`503`/`401`/timeouts) are mapped to clean, user-safe JSON error messages without leaking stack traces or raw provider internals.                                                                                       |
+| **Server-Side Secret Isolation**       | `backend/src/config/env.ts`, `backend/src/services/geminiRoutineService.ts`                        | `GEMINI_API_KEY` and `OPENAQ_API_KEY` are validated and accessed exclusively inside `@vayu/backend`. Zero secrets or secret identifiers ever enter `frontend/dist/`.                                                                                                                                                        |
+
+## Browser Storage & Retention Policy
+
+VayuSaathi AI stores **no authentication credentials, cookies, or third-party trackers**. Only non-sensitive user preferences persist locally in the user's browser via `frontend/src/services/storage.ts` under versioned (`v2`) Zod-validated envelopes:
+
+- `vayusaathi_location_v1` / `v2` envelope — Last selected city name and public coordinates.
+- `vayusaathi_profile_v1` / `v2` envelope — Household sensitivity flags, commute mode/distance, cooking fuel, purifier flag, language, and optional routine note (≤200 chars).
+- `vayusaathi_pledges_v1` / `v2` envelope — Local household clean-air pledge items.
+
+Corrupted JSON, invalid schemas, or `QuotaExceededError`/`SecurityError` exceptions fall back safely to defaults without crashing.
+
+## Automated Security Verification
+
+- **Integration & Middleware Tests (`backend/tests/integration/api.integration.test.ts`, `backend/tests/unit/servicesAndConfig.test.ts`)**: Verify Helmet security headers, exact-origin allowlist & wildcard rejection, CORS `OPTIONS` preflight, blocked `X-Forwarded-Host` spoofing, blocked `X-Forwarded-For` spoofing when `trustProxy: false`, bounded rate-limiter eviction, `413` body limits, strict extra-field rejection, log secret redaction, and safe `502` error sanitization.
+- **Production Dependency Audit**: Verified via `npm audit --omit=dev`.

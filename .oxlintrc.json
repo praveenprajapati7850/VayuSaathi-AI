@@ -1,9 +1,10 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc", "jsx-a11y"],
+  "plugins": ["react", "typescript", "oxc", "jsx-a11y", "import"],
   "categories": {
     "correctness": "error",
-    "suspicious": "warn"
+    "suspicious": "error",
+    "perf": "error"
   },
   "rules": {
     "react/react-in-jsx-scope": "off",
@@ -12,9 +13,43 @@
     "react/jsx-key": "error",
     "react/no-danger": "error",
     "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
     "typescript/no-unused-vars": "error",
+    "import/no-cycle": "error",
+    "import/no-self-import": "error",
+    "import/no-unassigned-import": [
+      "error",
+      { "allow": ["**/*.css", "@testing-library/jest-dom/vitest"] }
+    ],
     "no-unused-vars": "error",
-    "no-console": "off"
+    "no-console": "error",
+    "eqeqeq": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-nested-ternary": "off"
   },
-  "ignorePatterns": ["dist/**", "node_modules/**", ".playwright-cli/**"]
+  "overrides": [
+    {
+      "files": [
+        "shared/tests/**",
+        "backend/tests/**",
+        "frontend/tests/**",
+        "frontend/src/test/**"
+      ],
+      "rules": {
+        "no-console": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "dist/**",
+    "**/dist/**",
+    "node_modules/**",
+    "api/index.mjs",
+    "coverage/**",
+    "**/coverage/**",
+    ".playwright-cli/**",
+    "playwright-report/**",
+    "test-results/**"
+  ]
 }
